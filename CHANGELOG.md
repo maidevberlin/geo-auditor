@@ -3,7 +3,13 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] — unreleased
+## [0.1.1]
+
+- Docs: add npm / CI / license badges to the README.
+- First release published via GitHub Actions with npm Trusted Publishing (OIDC)
+  and provenance.
+
+## [0.1.0]
 
 Initial public release.
 
