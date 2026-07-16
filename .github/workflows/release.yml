@@ -1,0 +1,38 @@
+name: Release
+
+# Publish to npm when a version tag is pushed, e.g. `git tag v0.1.1 && git push --tags`.
+# Uses npm Trusted Publishing (OIDC) — no NPM_TOKEN secret required, and the
+# published package gets provenance linking it to this repo + commit.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write # required for OIDC / trusted publishing + provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: "https://registry.npmjs.org"
+
+      # Trusted publishing / OIDC needs npm >= 11.5.1 (newer than what ships with Node 22).
+      - run: npm install -g npm@latest
+
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run build
+
+      # No token: npm exchanges the GitHub OIDC token with the registry.
+      # Provenance is attached automatically for trusted-publisher releases.
+      - run: npm publish
