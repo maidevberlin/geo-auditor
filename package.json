@@ -47,15 +47,15 @@
     "crawler",
     "audit"
   ],
-  "author": "maibaum@lamapoll.de",
+  "author": "maidevberlin <maibaum@lamapoll.de>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/geesys/geo-auditor.git"
+    "url": "git+https://github.com/maidevberlin/geo-auditor.git"
   },
-  "homepage": "https://github.com/geesys/geo-auditor#readme",
+  "homepage": "https://github.com/maidevberlin/geo-auditor#readme",
   "bugs": {
-    "url": "https://github.com/geesys/geo-auditor/issues"
+    "url": "https://github.com/maidevberlin/geo-auditor/issues"
   },
   "dependencies": {
     "node-html-parser": "^6.1.13",

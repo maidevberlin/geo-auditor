@@ -4,7 +4,7 @@ import robotsParser from "robots-parser";
 import type { Resource, ResourceKind, Target } from "../types";
 import type { ResourceProvider } from "./provider";
 
-const USER_AGENT = "geo-auditor (+https://github.com/geesys/geo-auditor)";
+const USER_AGENT = "geo-auditor (+https://github.com/maidevberlin/geo-auditor)";
 const TIMEOUT_MS = 15_000;
 
 /** Parsed robots ruleset, produced once per origin. */
