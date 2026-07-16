@@ -51,4 +51,13 @@ describe("discovery.clean-urls", () => {
     const f = await run(cleanUrls, context([htmlResource("<html></html>", { finalUrl: "https://example.com/My_Page.php" })]));
     expect(f.passed).toBe(false);
   });
+  test("passes for a date-based blog URL (year is not an opaque id)", async () => {
+    const f = await run(cleanUrls, context([htmlResource("<html></html>", { finalUrl: "https://example.com/2024/03/ai-readiness" })]));
+    expect(f.passed).toBe(true);
+  });
+  test("fails on a long opaque numeric id", async () => {
+    const f = await run(cleanUrls, context([htmlResource("<html></html>", { finalUrl: "https://example.com/p/123456" })]));
+    expect(f.passed).toBe(false);
+    expect(f.evidence).toContain("opaque numeric id");
+  });
 });

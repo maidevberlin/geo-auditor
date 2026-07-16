@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   answerBotsAllowed,
+  httpStatus,
   https,
   pageIndexable,
   robotsPresent,
@@ -8,6 +9,8 @@ import {
 } from "../src/checks/crawler-access";
 import {
   context,
+  failedHtmlResource,
+  failedRobotsResource,
   headersResource,
   htmlResource,
   missingRobotsResource,
@@ -36,6 +39,14 @@ describe("crawler.answer-bots-allowed", () => {
   test("passes (default-allow) when robots.txt is absent", async () => {
     const f = await run(answerBotsAllowed, context([htmlResource("<html></html>"), missingRobotsResource()]));
     expect(f.passed).toBe(true);
+    expect(f.evidence).toContain("No robots.txt");
+  });
+
+  test("does not claim a clean pass when robots.txt fetch failed", async () => {
+    const f = await run(answerBotsAllowed, context([htmlResource("<html></html>"), failedRobotsResource()]));
+    expect(f.passed).toBe(true); // don't penalise an unverifiable fetch
+    expect(f.evidence).toContain("could not be fetched");
+    expect(f.evidence).toContain("could not be verified");
   });
 
   test("matches rules against the final (redirected) URL", async () => {
@@ -102,6 +113,43 @@ describe("crawler.page-indexable", () => {
     );
     expect(f.passed).toBe(false);
     expect(f.evidence).toContain("X-Robots-Tag");
+  });
+});
+
+describe("crawler.http-status", () => {
+  test("passes on a direct 200", async () => {
+    const f = await run(httpStatus, context([htmlResource("<html></html>")]));
+    expect(f.passed).toBe(true);
+    expect(f.evidence).toContain("directly");
+  });
+  test("passes but surfaces a redirect", async () => {
+    const f = await run(
+      httpStatus,
+      context(
+        [htmlResource("<html></html>", { finalUrl: "https://www.example.com/" })],
+        { url: "https://example.com/" },
+      ),
+    );
+    expect(f.passed).toBe(true);
+    expect(f.evidence).toContain("redirect");
+    expect(f.fix).toBeDefined();
+  });
+  test("ignores a trailing-slash-only difference", async () => {
+    const f = await run(
+      httpStatus,
+      context([htmlResource("<html></html>", { finalUrl: "https://example.com/" })], { url: "https://example.com" }),
+    );
+    expect(f.passed).toBe(true);
+    expect(f.evidence).toContain("directly");
+  });
+  test("fails on a non-2xx status", async () => {
+    const f = await run(httpStatus, context([htmlResource("<html></html>", { status: 503 })]));
+    expect(f.passed).toBe(false);
+    expect(f.evidence).toContain("503");
+  });
+  test("fails when the page could not be fetched", async () => {
+    const f = await run(httpStatus, context([failedHtmlResource()]));
+    expect(f.passed).toBe(false);
   });
 });
 

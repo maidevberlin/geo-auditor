@@ -24,6 +24,17 @@ describe("content.text-present", () => {
     const f = await run(textPresent, context([failedHtmlResource()]));
     expect(f.passed).toBe(false);
   });
+  test("scopes the word count to <main> — boilerplate outside doesn't count", async () => {
+    const html = `<html><body><nav>${"menu ".repeat(200)}</nav><main></main><footer>${"foot ".repeat(200)}</footer></body></html>`;
+    const f = await run(textPresent, context([htmlResource(html)]));
+    expect(f.passed).toBe(false);
+    expect(f.evidence).toContain("within <main>");
+  });
+  test("passes when <main> itself has enough words", async () => {
+    const html = `<html><body><nav>x</nav><main><p>${"word ".repeat(150)}</p></main></body></html>`;
+    const f = await run(textPresent, context([htmlResource(html)]));
+    expect(f.passed).toBe(true);
+  });
 });
 
 describe("content.semantic-main", () => {

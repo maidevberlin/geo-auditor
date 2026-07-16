@@ -59,6 +59,12 @@ describe("meta.html-lang", () => {
     const f = await run(htmlLang, context([htmlResource("<html></html>")]));
     expect(f.passed).toBe(false);
   });
+  test("reads lang from a full document with a doctype", async () => {
+    const html = '<!doctype html><html lang="en-US"><head><title>t</title></head><body></body></html>';
+    const f = await run(htmlLang, context([htmlResource(html)]));
+    expect(f.passed).toBe(true);
+    expect(f.evidence).toContain("en-US");
+  });
 });
 
 describe("meta.open-graph", () => {

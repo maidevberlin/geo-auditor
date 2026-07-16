@@ -73,7 +73,13 @@ export const cleanUrls = defineCheck({
     if (/[A-Z]/.test(path)) problems.push("uppercase letters");
     if (path.includes("_")) problems.push("underscores");
     if (/\.(php|aspx?|jsp|cgi|html?)$/i.test(path)) problems.push("dynamic/file extension");
-    if (/\/\d{4,}(?:\/|$)/.test(path)) problems.push("opaque numeric id");
+    // Long all-numeric path segments read as opaque ids — but exempt a 4-digit
+    // year (e.g. /2024/03/post), which is a clean, meaningful date slug.
+    const numericSegments = path.split("/").filter((s) => /^\d{4,}$/.test(s));
+    const opaqueIds = numericSegments.filter(
+      (s) => !(s.length === 4 && Number(s) >= 1900 && Number(s) <= 2100),
+    );
+    if (opaqueIds.length > 0) problems.push("opaque numeric id");
 
     if (problems.length === 0) {
       return { passed: true, severity: "info", evidence: `Clean URL path (${path || "/"}).` };

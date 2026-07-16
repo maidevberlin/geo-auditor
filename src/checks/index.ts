@@ -2,13 +2,14 @@ import type { Check } from "../types";
 import type { CheckRegistry } from "../registry";
 import {
   answerBotsAllowed,
+  httpStatus,
   https,
   pageIndexable,
   robotsPresent,
   trainingBotsAllowed,
 } from "./crawler-access";
 import { mainContent, textPresent } from "./content";
-import { entitySchema, headingHierarchy, jsonLd, schemaCompleteness } from "./structured-data";
+import { answerSchema, entitySchema, headingHierarchy, jsonLd, schemaCompleteness } from "./structured-data";
 import { canonical, htmlLang, metaDescription, openGraph, title } from "./metadata";
 import { cleanUrls, llmsTxt, sitemapPresent } from "./discovery";
 import { author, dates, lastModified, sameAs } from "./freshness";
@@ -20,6 +21,7 @@ export const defaultChecks: readonly Check[] = [
   trainingBotsAllowed,
   robotsPresent,
   pageIndexable,
+  httpStatus,
   https,
   // B · Content ingestibility
   textPresent,
@@ -28,6 +30,7 @@ export const defaultChecks: readonly Check[] = [
   jsonLd,
   entitySchema,
   schemaCompleteness,
+  answerSchema,
   headingHierarchy,
   // D · Metadata & identity
   title,

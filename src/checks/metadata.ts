@@ -1,3 +1,4 @@
+import type { HTMLElement } from "node-html-parser";
 import { defineCheck } from "./define";
 import { metaContent, metaProperty, unfetched } from "./shared";
 import { getDocument } from "../resources/http";
@@ -133,6 +134,21 @@ export const canonical = defineCheck({
   },
 });
 
+/**
+ * Read the `lang` attribute of the document's <html> element. Robust to how the
+ * parser roots the tree: the parsed root may itself be the <html> element, or
+ * contain it. Falls back to reading the opening <html> tag from the raw HTML so
+ * a parser quirk can't produce a false "no lang".
+ */
+function documentLang(root: HTMLElement, raw: string): string | undefined {
+  const el =
+    (root.tagName ?? "").toLowerCase() === "html" ? root : (root.querySelector("html") ?? null);
+  const domLang = el?.getAttribute("lang")?.trim();
+  if (domLang) return domLang;
+  const m = raw.match(/<html\b[^>]*\blang\s*=\s*["']?([a-zA-Z][a-zA-Z-]*)/i);
+  return m?.[1]?.trim() || undefined;
+}
+
 /** The document language is declared. */
 export const htmlLang = defineCheck({
   id: "meta.html-lang",
@@ -140,8 +156,10 @@ export const htmlLang = defineCheck({
   category: "metadata-identity",
   requires: ["html"],
   evaluate({ resources }) {
-    const root = getDocument(resources.get<HtmlValue>("html"));
-    const lang = root?.querySelector("html")?.getAttribute("lang")?.trim();
+    const html = resources.get<HtmlValue>("html");
+    const root = getDocument(html);
+    if (!root) return unfetched("info", "Serve the page so its language declaration can be read.");
+    const lang = documentLang(root, html?.value?.raw ?? "");
     if (lang) {
       return { passed: true, severity: "info", evidence: `Document language declared (lang="${lang}").` };
     }

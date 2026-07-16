@@ -54,6 +54,11 @@ export function robotsResource(
   };
 }
 
+export function failedRobotsResource(error = "network error"): Resource<RobotsValue> {
+  const robotsUrl = `${new URL(DEFAULT_URL).origin}/robots.txt`;
+  return { kind: "robotsTxt", url: robotsUrl, ok: false, value: null, error, fetchedAt: AT };
+}
+
 export function missingRobotsResource(): Resource<RobotsValue> {
   const robotsUrl = `${new URL(DEFAULT_URL).origin}/robots.txt`;
   return {

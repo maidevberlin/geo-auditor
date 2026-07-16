@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+  answerSchema,
   entitySchema,
   headingHierarchy,
   jsonLd,
@@ -77,6 +78,23 @@ describe("schema.completeness", () => {
     expect(f.passed).toBe(false);
     expect(f.evidence).toContain("description");
     expect(f.evidence).toContain("sameAs");
+  });
+});
+
+describe("schema.answer-format", () => {
+  test("passes with FAQPage", async () => {
+    const f = await run(answerSchema, context([htmlResource(ld({ "@type": "FAQPage" }))]));
+    expect(f.passed).toBe(true);
+    expect(f.evidence).toContain("FAQPage");
+  });
+  test("passes with HowTo", async () => {
+    const f = await run(answerSchema, context([htmlResource(ld({ "@type": "HowTo" }))]));
+    expect(f.passed).toBe(true);
+  });
+  test("fails without answer-format schema", async () => {
+    const f = await run(answerSchema, context([htmlResource(ld({ "@type": "Organization", name: "X" }))]));
+    expect(f.passed).toBe(false);
+    expect(f.fix).toBeDefined();
   });
 });
 

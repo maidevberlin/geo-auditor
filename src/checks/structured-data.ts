@@ -195,6 +195,36 @@ export const schemaCompleteness = defineCheck({
   },
 });
 
+/** Schema types that map content directly to user questions — heavily cited by answer engines. */
+const ANSWER_SCHEMA_TYPES = new Set(["FAQPage", "QAPage", "HowTo"]);
+
+/** Answer-format structured data (FAQ / Q&A / How-To) is present. */
+export const answerSchema = defineCheck({
+  id: "schema.answer-format",
+  scope: "page",
+  category: "structured-data",
+  requires: ["html"],
+  evaluate({ resources }) {
+    const root = getDocument(resources.get<HtmlValue>("html"));
+    if (!root) return unfetched("info", "Serve the page so its structured data can be read.");
+    const { types } = readJsonLd(root);
+    const found = [...types].filter((t) => ANSWER_SCHEMA_TYPES.has(t));
+    if (found.length > 0) {
+      return { passed: true, severity: "info", evidence: `Answer-format schema present: ${found.join(", ")}.` };
+    }
+    return {
+      passed: false,
+      severity: "info",
+      evidence: "No FAQPage / QAPage / HowTo schema.",
+      fix: {
+        what: "Add FAQ or How-To structured data where the content fits.",
+        why: "Answer engines heavily cite FAQ/Q&A/How-To markup because it maps directly to the questions users ask.",
+        how: "Add FAQPage (question/answer pairs) or HowTo (ordered steps) JSON-LD to relevant pages.",
+      },
+    };
+  },
+});
+
 /** Sane heading hierarchy: exactly one h1 and no skipped levels. */
 export const headingHierarchy = defineCheck({
   id: "content.heading-hierarchy",

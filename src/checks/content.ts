@@ -19,19 +19,26 @@ export const textPresent = defineCheck({
     const root = getDocument(resources.get<HtmlValue>("html"));
     if (!root) return unfetched("critical", "Make the page return HTML content.");
 
-    const text = visibleText(root);
+    // Measure the main content when a landmark exists, so a page whose real
+    // content is empty until JS runs can't clear the bar on nav/footer boilerplate.
+    const landmarks = root.querySelectorAll("main, article");
+    const scoped = landmarks.length > 0;
+    const text = scoped
+      ? landmarks.map((el) => visibleText(el)).join(" ").replace(/\s+/g, " ").trim()
+      : visibleText(root);
+    const where = scoped ? "within <main>/<article>" : "in the raw HTML";
     const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
     if (words >= MIN_WORDS) {
       return {
         passed: true,
         severity: "critical",
-        evidence: `${words} words of text present in the raw HTML.`,
+        evidence: `${words} words of text present ${where}.`,
       };
     }
     return {
       passed: false,
       severity: "critical",
-      evidence: `Only ${words} words of text in the raw HTML — content is likely rendered by JavaScript and invisible to AI crawlers.`,
+      evidence: `Only ${words} words of text ${where} — content is likely rendered by JavaScript and invisible to AI crawlers.`,
       fix: {
         what: "Serve the main content in the initial HTML response.",
         why: "Most AI crawlers read raw HTML and do not run JavaScript, so client-rendered content is invisible to them.",
