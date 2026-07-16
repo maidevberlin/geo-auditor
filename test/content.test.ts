@@ -24,16 +24,22 @@ describe("content.text-present", () => {
     const f = await run(textPresent, context([failedHtmlResource()]));
     expect(f.passed).toBe(false);
   });
-  test("scopes the word count to <main> — boilerplate outside doesn't count", async () => {
+  test("nav/footer boilerplate alone doesn't clear the bar", async () => {
     const html = `<html><body><nav>${"menu ".repeat(200)}</nav><main></main><footer>${"foot ".repeat(200)}</footer></body></html>`;
     const f = await run(textPresent, context([htmlResource(html)]));
     expect(f.passed).toBe(false);
-    expect(f.evidence).toContain("within <main>");
+    expect(f.evidence).toContain("0 words");
   });
-  test("passes when <main> itself has enough words", async () => {
-    const html = `<html><body><nav>x</nav><main><p>${"word ".repeat(150)}</p></main></body></html>`;
+  test("counts real content wherever it lives (sibling of an empty <main>)", async () => {
+    const html = `<html><body><main></main><section><p>${"word ".repeat(150)}</p></section></body></html>`;
     const f = await run(textPresent, context([htmlResource(html)]));
     expect(f.passed).toBe(true);
+  });
+  test("does not double-count text nested in overlapping landmarks", async () => {
+    const html = `<html><body><main><article><p>${"word ".repeat(150)}</p></article></main></body></html>`;
+    const f = await run(textPresent, context([htmlResource(html)]));
+    expect(f.passed).toBe(true);
+    expect(f.evidence).toContain("150 words"); // not 300
   });
 });
 

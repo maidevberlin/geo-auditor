@@ -62,13 +62,15 @@ export function getDocument(res: Resource<HtmlValue> | undefined): HTMLElement |
 
 const NON_TEXT_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
 
-function collectText(node: Node, out: string[]): void {
+function collectText(node: Node, out: string[], exclude?: ReadonlySet<string>): void {
   for (const child of node.childNodes) {
     if (child.nodeType === NodeType.TEXT_NODE) {
       out.push((child as TextNode).text);
     } else if (child.nodeType === NodeType.ELEMENT_NODE) {
       const el = child as HTMLElement;
-      if (!NON_TEXT_TAGS.has(el.tagName ?? "")) collectText(el, out);
+      const tag = el.tagName ?? "";
+      if (NON_TEXT_TAGS.has(tag) || exclude?.has(tag)) continue;
+      collectText(el, out, exclude);
     }
   }
 }
@@ -77,11 +79,12 @@ function collectText(node: Node, out: string[]): void {
  * Visible text of a parsed page: script/style/etc. skipped and separate elements
  * joined by whitespace. Walks the (already-parsed, cached) DOM — node-html-parser's
  * `textContent` concatenates adjacent elements with no separator, which would
- * merge distinct words and undercount.
+ * merge distinct words and undercount. Pass `excludeTags` (upper-case tag names)
+ * to drop whole subtrees too, e.g. chrome landmarks when measuring body content.
  */
-export function visibleText(root: HTMLElement): string {
+export function visibleText(root: HTMLElement, excludeTags?: ReadonlySet<string>): string {
   const parts: string[] = [];
-  collectText(root, parts);
+  collectText(root, parts, excludeTags);
   return parts.join(" ").replace(/\s+/g, " ").trim();
 }
 

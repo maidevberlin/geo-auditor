@@ -215,7 +215,7 @@ export const answerSchema = defineCheck({
     return {
       passed: false,
       severity: "info",
-      evidence: "No FAQPage / QAPage / HowTo schema.",
+      evidence: "No FAQPage / QAPage / HowTo JSON-LD.",
       fix: {
         what: "Add FAQ or How-To structured data where the content fits.",
         why: "Answer engines heavily cite FAQ/Q&A/How-To markup because it maps directly to the questions users ask.",

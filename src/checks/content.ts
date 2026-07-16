@@ -6,9 +6,13 @@ import type { HtmlValue } from "../resources/http";
 /** Minimum words of real text in the raw HTML before we call it substantive. */
 const MIN_WORDS = 100;
 
+/** Boilerplate landmarks excluded from the count so nav/footer text can't pad it. */
+const CHROME_TAGS = new Set(["NAV", "HEADER", "FOOTER", "ASIDE"]);
+
 /**
  * Real text is present in the raw (unrendered) HTML. If the body is near-empty
- * until JavaScript runs, AI crawlers that read raw HTML see nothing.
+ * until JavaScript runs, AI crawlers that read raw HTML see nothing. Chrome
+ * (nav/header/footer/aside) is excluded so boilerplate alone can't clear the bar.
  */
 export const textPresent = defineCheck({
   id: "content.text-present",
@@ -19,26 +23,19 @@ export const textPresent = defineCheck({
     const root = getDocument(resources.get<HtmlValue>("html"));
     if (!root) return unfetched("critical", "Make the page return HTML content.");
 
-    // Measure the main content when a landmark exists, so a page whose real
-    // content is empty until JS runs can't clear the bar on nav/footer boilerplate.
-    const landmarks = root.querySelectorAll("main, article");
-    const scoped = landmarks.length > 0;
-    const text = scoped
-      ? landmarks.map((el) => visibleText(el)).join(" ").replace(/\s+/g, " ").trim()
-      : visibleText(root);
-    const where = scoped ? "within <main>/<article>" : "in the raw HTML";
+    const text = visibleText(root, CHROME_TAGS);
     const words = text ? text.split(/\s+/).filter(Boolean).length : 0;
     if (words >= MIN_WORDS) {
       return {
         passed: true,
         severity: "critical",
-        evidence: `${words} words of text present ${where}.`,
+        evidence: `${words} words of text present.`,
       };
     }
     return {
       passed: false,
       severity: "critical",
-      evidence: `Only ${words} words of text ${where} — content is likely rendered by JavaScript and invisible to AI crawlers.`,
+      evidence: `Only ${words} words of text — content is likely rendered by JavaScript and invisible to AI crawlers.`,
       fix: {
         what: "Serve the main content in the initial HTML response.",
         why: "Most AI crawlers read raw HTML and do not run JavaScript, so client-rendered content is invisible to them.",

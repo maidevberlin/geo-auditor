@@ -3,6 +3,32 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1]
+
+A pre-release code review of 0.2.0 found several bugs. Rather than patch each, this
+release **removes** the code that caused them — it is a net-smaller release.
+
+- **Removed `crawler.http-status`.** It duplicated `crawler.page-indexable`'s HTTP
+  status check and was the root cause of most of the review's findings (it reported
+  a fabricated `200` for `audit(html)`, flagged benign http→https upgrades as
+  redirects, and double-counted broken pages). `page-indexable` already covers
+  reachability and status; redirect-surfacing added little for GEO. Its duplicated
+  `sameUrl` helper went with it.
+- **`content.text-present`: dropped the `<main>`/`<article>` scoping** added in
+  0.2.0. It double-counted a nested `<article>` and false-failed real content that
+  lived outside an empty `<main>`. The check now counts body text minus chrome
+  (`nav`/`header`/`footer`/`aside`) — simpler, and correct in both cases.
+- **`meta.html-lang`: removed the raw-HTML regex fallback.** The DOM read alone is
+  reliable; the fallback's only effect was to mistake `xml:lang` / `data-*-lang`
+  for a real `lang` (a false pass).
+- **`discovery.clean-urls`: replaced the year-window heuristic** with a single rule
+  — only 5+ digit path segments read as opaque ids. Removes both the false positive
+  and the false negative the review found.
+- `schema.answer-format` evidence clarified (JSON-LD).
+
+Note: a check was removed and scoring refined, so `SCORING_VERSION` bumps to
+`0.2.1` — scores are comparable within a scoring version, not across this bump.
+
 ## [0.2.0]
 
 New checks:

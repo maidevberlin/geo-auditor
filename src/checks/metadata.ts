@@ -137,16 +137,12 @@ export const canonical = defineCheck({
 /**
  * Read the `lang` attribute of the document's <html> element. Robust to how the
  * parser roots the tree: the parsed root may itself be the <html> element, or
- * contain it. Falls back to reading the opening <html> tag from the raw HTML so
- * a parser quirk can't produce a false "no lang".
+ * contain it.
  */
-function documentLang(root: HTMLElement, raw: string): string | undefined {
+function documentLang(root: HTMLElement): string | undefined {
   const el =
     (root.tagName ?? "").toLowerCase() === "html" ? root : (root.querySelector("html") ?? null);
-  const domLang = el?.getAttribute("lang")?.trim();
-  if (domLang) return domLang;
-  const m = raw.match(/<html\b[^>]*\blang\s*=\s*["']?([a-zA-Z][a-zA-Z-]*)/i);
-  return m?.[1]?.trim() || undefined;
+  return el?.getAttribute("lang")?.trim() || undefined;
 }
 
 /** The document language is declared. */
@@ -156,10 +152,9 @@ export const htmlLang = defineCheck({
   category: "metadata-identity",
   requires: ["html"],
   evaluate({ resources }) {
-    const html = resources.get<HtmlValue>("html");
-    const root = getDocument(html);
+    const root = getDocument(resources.get<HtmlValue>("html"));
     if (!root) return unfetched("info", "Serve the page so its language declaration can be read.");
-    const lang = documentLang(root, html?.value?.raw ?? "");
+    const lang = documentLang(root);
     if (lang) {
       return { passed: true, severity: "info", evidence: `Document language declared (lang="${lang}").` };
     }

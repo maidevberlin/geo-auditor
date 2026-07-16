@@ -2,7 +2,6 @@ import type { Check } from "../types";
 import type { CheckRegistry } from "../registry";
 import {
   answerBotsAllowed,
-  httpStatus,
   https,
   pageIndexable,
   robotsPresent,
@@ -21,7 +20,6 @@ export const defaultChecks: readonly Check[] = [
   trainingBotsAllowed,
   robotsPresent,
   pageIndexable,
-  httpStatus,
   https,
   // B · Content ingestibility
   textPresent,

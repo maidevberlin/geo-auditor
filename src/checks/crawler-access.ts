@@ -38,20 +38,6 @@ function blockedFrom(robots: Robots, url: string, bots: readonly string[]): stri
   return bots.filter((bot) => robots.isAllowed(url, bot) === false);
 }
 
-/** Same URL ignoring a trailing slash and the fragment — so a bare host vs "/" isn't a "redirect". */
-function sameUrlLoose(a: string, b: string): boolean {
-  const norm = (u: string) => {
-    try {
-      const url = new URL(u);
-      url.hash = "";
-      return url.toString().replace(/\/$/, "");
-    } catch {
-      return u.replace(/\/$/, "");
-    }
-  };
-  return norm(a) === norm(b);
-}
-
 /** Answer-engine crawlers can fetch this URL (blocking them costs AI visibility). */
 export const answerBotsAllowed = defineCheck({
   id: "crawler.answer-bots-allowed",
@@ -205,60 +191,6 @@ export const pageIndexable = defineCheck({
         what: "Remove noindex and serve the page with HTTP 200.",
         why: "noindex tells engines to drop the page entirely, so it cannot be ingested or cited.",
         how: "Delete the noindex from the robots meta tag and the X-Robots-Tag header, and return a 200 status.",
-      },
-    };
-  },
-});
-
-/** The URL resolves to a successful (2xx) response; redirects are surfaced. */
-export const httpStatus = defineCheck({
-  id: "crawler.http-status",
-  scope: "page",
-  category: "crawler-access",
-  requires: ["html"],
-  evaluate({ target, resources }) {
-    const html = resources.get<HtmlValue>("html");
-    if (!html?.ok || !html.value) {
-      return {
-        passed: false,
-        severity: "critical",
-        evidence: `Page could not be fetched${html?.error ? `: ${html.error}` : ""}.`,
-        fix: {
-          what: "Return a successful HTTP response for this URL.",
-          why: "A URL that does not resolve to content cannot be ingested or cited by any engine.",
-          how: "Fix the server error, DNS or bad URL so the address responds with a 2xx status.",
-        },
-      };
-    }
-    const { status, finalUrl } = html.value;
-    const redirected = !sameUrlLoose(target.url, finalUrl);
-    const redirectNote = redirected ? ` (redirected to ${finalUrl})` : "";
-    if (status >= 200 && status < 300) {
-      return {
-        passed: true,
-        severity: "warning",
-        evidence: redirected
-          ? `Resolves to HTTP ${status} via a redirect to ${finalUrl}.`
-          : `Returns HTTP ${status} directly, no redirect.`,
-        ...(redirected
-          ? {
-              fix: {
-                what: "Link to the final URL directly to avoid the redirect hop.",
-                why: "Redirects cost crawl budget and can dilute signals between the requested and final URL.",
-                how: `Update internal links and canonical to point straight at ${finalUrl}.`,
-              },
-            }
-          : {}),
-      };
-    }
-    return {
-      passed: false,
-      severity: "critical",
-      evidence: `Page returns HTTP ${status}${redirectNote}.`,
-      fix: {
-        what: "Serve the page with a 2xx status.",
-        why: `A ${status} response gives engines no content to ingest for this URL.`,
-        how: "Fix the route or redirect target so the URL returns HTTP 200.",
       },
     };
   },

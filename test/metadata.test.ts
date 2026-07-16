@@ -65,6 +65,14 @@ describe("meta.html-lang", () => {
     expect(f.passed).toBe(true);
     expect(f.evidence).toContain("en-US");
   });
+  test("does not mistake xml:lang for a lang declaration", async () => {
+    const f = await run(htmlLang, context([htmlResource('<html xml:lang="de"></html>')]));
+    expect(f.passed).toBe(false);
+  });
+  test("does not mistake a data-*-lang attribute for a lang declaration", async () => {
+    const f = await run(htmlLang, context([htmlResource('<html data-content-lang="zh"></html>')]));
+    expect(f.passed).toBe(false);
+  });
 });
 
 describe("meta.open-graph", () => {
