@@ -1,0 +1,69 @@
+{
+  "name": "geo-auditor",
+  "version": "0.1.0",
+  "description": "Deterministic GEO / AI-readiness auditor — score any web page for how well AI crawlers (GPTBot, ClaudeBot, PerplexityBot) can access, ingest and understand it. Audit a live URL or raw HTML; get findings with concrete fixes.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "prepublishOnly": "bun run build"
+  },
+  "keywords": [
+    "geo",
+    "generative-engine-optimization",
+    "ai-readiness",
+    "aeo",
+    "answer-engine-optimization",
+    "llm",
+    "seo",
+    "gptbot",
+    "claudebot",
+    "perplexitybot",
+    "llms.txt",
+    "robots.txt",
+    "structured-data",
+    "json-ld",
+    "crawler",
+    "audit"
+  ],
+  "author": "maibaum@lamapoll.de",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/geesys/geo-auditor.git"
+  },
+  "homepage": "https://github.com/geesys/geo-auditor#readme",
+  "bugs": {
+    "url": "https://github.com/geesys/geo-auditor/issues"
+  },
+  "dependencies": {
+    "node-html-parser": "^6.1.13",
+    "robots-parser": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.1.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.0"
+  }
+}
