@@ -1,6 +1,6 @@
 {
   "name": "geo-auditor",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Deterministic GEO / AI-readiness auditor — score any web page for how well AI crawlers (GPTBot, ClaudeBot, PerplexityBot) can access, ingest and understand it. Audit a live URL or raw HTML; get findings with concrete fixes.",
   "type": "module",
   "exports": {
@@ -8,7 +8,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
