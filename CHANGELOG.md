@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.2]
+
+Docs-only. Switch the npm-version badge to badgen.net — the shields.io `npm/v`
+endpoint was returning Cloudflare 5xx, so the badge rendered as a broken image on
+the npm page. Republished so the npm-hosted README picks up the fix. No code,
+scoring, or API changes.
+
 ## [0.4.1]
 
 **Tolerant URLs.** `audit()` (and so `npx geo-auditor <url>`) now accepts a bare
