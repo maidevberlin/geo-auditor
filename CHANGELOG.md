@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.3]
+
+Docs-only. Move the license badge off shields.io too — it used the same
+`img.shields.io` provider that was 5xx-ing, so it also rendered broken. Now a
+static badgen badge (no registry lookup, nothing to time out). No shields.io badges
+remain. No code, scoring, or API changes.
+
 ## [0.4.2]
 
 Docs-only. Switch the npm-version badge to badgen.net — the shields.io `npm/v`

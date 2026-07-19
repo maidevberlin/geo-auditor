@@ -2,7 +2,7 @@
 
 [![npm version](https://badgen.net/npm/v/geo-auditor)](https://www.npmjs.com/package/geo-auditor)
 [![CI](https://github.com/maidevberlin/geo-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/maidevberlin/geo-auditor/actions/workflows/ci.yml)
-[![license: MIT](https://img.shields.io/npm/l/geo-auditor.svg)](./LICENSE)
+[![license: MIT](https://badgen.net/badge/license/MIT/blue)](./LICENSE)
 
 ### Does AI actually understand your website? Find out in one line:
 
