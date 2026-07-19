@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1]
+
+**Tolerant URLs.** `audit()` (and so `npx geo-auditor <url>`) now accepts a bare
+host — `www.example.com`, `example.com/blog` — and qualifies it to `https://` for
+you. An explicit scheme is left untouched, so `http://…` stays `http`; whitespace
+from a paste is trimmed. Normalization happens once at the entry point, so every
+check and the fetch layer see the canonical URL. No scoring impact.
+
 ## [0.4.0]
 
 **New: a zero-install CLI.** `geo-auditor` now ships a `bin`, so anyone can audit a

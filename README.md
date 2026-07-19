@@ -7,11 +7,11 @@
 ### Does AI actually understand your website? Find out in one line:
 
 ```bash
-npx geo-auditor https://your-site.com
+npx geo-auditor your-site.com
 ```
 
-No install, no signup, no API key. You get a 0–100 AI-readiness score and a
-ranked list of what to fix — in seconds.
+No install, no signup, no API key. Type a bare host — `https://` is added for you —
+and get a 0–100 AI-readiness score plus a ranked list of what to fix, in seconds.
 
 ```
   https://your-site.com
@@ -57,11 +57,11 @@ explicit fixes**, not a vague grade.
 ## Use it from the terminal
 
 ```bash
-npx geo-auditor https://example.com            # audit a live URL
-npx geo-auditor https://example.com --min 90   # exit non-zero below 90 (CI gate)
+npx geo-auditor example.com                     # bare host — https:// added for you
+npx geo-auditor https://example.com --min 90    # exit non-zero below 90 (CI gate)
 npx geo-auditor --html dist/index.html --url https://acme.com/
 curl -s https://acme.com | npx geo-auditor - --url https://acme.com/
-npx geo-auditor https://example.com --json     # raw JSON Result for piping
+npx geo-auditor example.com --json              # raw JSON Result for piping
 ```
 
 | Flag | Meaning |
@@ -71,6 +71,9 @@ npx geo-auditor https://example.com --json     # raw JSON Result for piping
 | `--url <url>` | Page identity for `--html`/stdin (canonical & HTTPS checks) |
 | `--min <0–100>` | Exit `1` if the overall score is below this — a CI gate |
 | `--json` | Print the raw JSON `Result` instead of the report |
+
+The URL is tolerant — a bare host like `www.example.com` is qualified to `https://`
+for you; an explicit `http://` is left as-is.
 
 ## Use it as a library
 

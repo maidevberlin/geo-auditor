@@ -17,6 +17,7 @@ import { CheckRegistry } from "./registry";
 import { HtmlResourceProvider } from "./resources/html";
 import { HttpResourceProvider } from "./resources/http";
 import type { Result } from "./types";
+import { normalizeUrl } from "./url";
 
 // Built once and reused — the default checks are immutable.
 let sharedRegistry: CheckRegistry | undefined;
@@ -32,11 +33,12 @@ export interface AuditOptions {
 
 /**
  * Audit a live URL. Fetches the page (following redirects) plus the origin's
- * robots.txt, sitemap.xml and llms.txt, then runs every check.
+ * robots.txt, sitemap.xml and llms.txt, then runs every check. The URL is
+ * tolerant: a bare host like `www.example.com` is qualified to `https://` for you.
  */
 export async function audit(url: string, options: AuditOptions = {}): Promise<Result> {
   return scanTarget(
-    { url },
+    { url: normalizeUrl(url) },
     { provider: new HttpResourceProvider(), registry: options.registry ?? fullRegistry() },
   );
 }
@@ -57,9 +59,10 @@ export async function auditHtml(html: string, options: AuditHtmlOptions = {}): P
   const base = options.registry ?? fullRegistry();
   const htmlOnly = base.all().filter((c) => c.requires.every((kind) => kind === "html"));
   const registry = new CheckRegistry().registerAll(htmlOnly);
+  const url = options.url === undefined ? undefined : normalizeUrl(options.url);
   return scanTarget(
-    { url: options.url ?? "https://example.com/" },
-    { provider: new HtmlResourceProvider(html, options.url), registry },
+    { url: url ?? "https://example.com/" },
+    { provider: new HtmlResourceProvider(html, url), registry },
   );
 }
 
