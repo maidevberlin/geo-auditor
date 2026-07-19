@@ -41,8 +41,43 @@ export const llmsTxt = defineCheck({
   requires: ["llmsTxt"],
   evaluate({ resources }) {
     const llms = resources.get<LlmsValue>("llmsTxt");
-    if (llms?.ok && llms.value?.present) {
-      return { passed: true, severity: "info", evidence: `llms.txt found (${llms.value.bytes} bytes).` };
+    const v = llms?.value;
+    if (llms?.ok && v?.present) {
+      // Published — audit whether it does its job. Two defects, weighted by how
+      // much they hurt: a file with no links (a "coming soon" stub) maps nothing,
+      // so it fails as a warning; a file that works but lacks a clean `# ` title
+      // (e.g. an underlined "setext" heading) is just poorly named, an info nit.
+      // Neither is critical — llms.txt is optional, so a broken one can't cost
+      // more than simply not having one.
+      if (v.links === 0) {
+        return {
+          passed: false,
+          severity: "warning",
+          evidence: "llms.txt is published but lists no links — it maps no content for LLMs.",
+          fix: {
+            what: "List your key pages as Markdown links.",
+            why: "The point of llms.txt is to hand LLMs a curated set of links to your important content.",
+            how: "Under a `## Section`, add items like `- [Page title](https://…): short description`.",
+          },
+        };
+      }
+      if (!v.title) {
+        return {
+          passed: false,
+          severity: "info",
+          evidence: `llms.txt is published with ${v.links} link${v.links === 1 ? "" : "s"} but no \`# \` title on its first line.`,
+          fix: {
+            what: "Give llms.txt a `# Title` on its first line.",
+            why: "A machine-readable file needs an unambiguous name; underlined (setext) or missing titles are easy for tools to misread.",
+            how: "Make the first line `# Your Site Name` (ATX style, with the `#`).",
+          },
+        };
+      }
+      return {
+        passed: true,
+        severity: "info",
+        evidence: `llms.txt found: "${v.title}" — ${v.links} link${v.links === 1 ? "" : "s"}.`,
+      };
     }
     return {
       passed: false,

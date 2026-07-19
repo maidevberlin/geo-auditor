@@ -11,4 +11,4 @@ import { version } from "../package.json";
  *   weights or categories change — not on every release.
  */
 export const ENGINE_VERSION: string = version;
-export const SCORING_VERSION = "0.2.1";
+export const SCORING_VERSION = "0.3.0";

@@ -89,14 +89,18 @@ export function sitemapResource(value: Partial<SitemapValue> = {}): Resource<Sit
   };
 }
 
-export function llmsResource(present: boolean, bytes = 120): Resource<LlmsValue> {
+export function llmsResource(
+  present: boolean,
+  value: Partial<Omit<LlmsValue, "status" | "present">> = {},
+): Resource<LlmsValue> {
   const url = `${new URL(DEFAULT_URL).origin}/llms.txt`;
+  const status = present ? 200 : 404;
   return {
     kind: "llmsTxt",
     url,
     ok: true,
-    status: present ? 200 : 404,
-    value: { status: present ? 200 : 404, present, bytes: present ? bytes : 0 },
+    status,
+    value: { status, present, links: 0, ...value },
     fetchedAt: AT,
   };
 }

@@ -44,7 +44,44 @@ export interface SitemapValue {
 export interface LlmsValue {
   readonly status: number;
   readonly present: boolean;
-  readonly bytes: number;
+  /** ATX `# ` title on the first content line, if any (llmstxt.org). */
+  readonly title?: string;
+  /** Count of Markdown links. Zero means the file maps nothing. */
+  readonly links: number;
+}
+
+/**
+ * Read the two things worth auditing about an llms.txt (llmstxt.org): does it
+ * carry a clear title, and does it actually link to any content. This is a
+ * quality audit, deliberately stricter than "valid Markdown" — so it's a short
+ * line scan, not a Markdown parser (a parser would, for instance, happily accept
+ * an underlined "setext" title we want to flag as ambiguous for machines):
+ *   - `title` is the first content line only if it's an ATX `# ` heading. A
+ *     setext (underlined) or missing title yields undefined — the check warns.
+ *   - `links` counts the reliable `](url)` signature anywhere, so bracket-nested
+ *     link text (`[a [b]](url)`), inline (non-list) links, and links carrying a
+ *     `(url "title")` all count; image embeds (`![alt](url)`) are excluded. Example
+ *     links inside code fences count too, but that only nudges the reported
+ *     number — it can't turn a real file into a "no links" failure.
+ */
+export function parseLlms(raw: string): { title?: string; links: number } {
+  let title: string | undefined;
+  let links = 0;
+  let sawContent = false;
+  // Strip a leading BOM some editors prepend, so it can't hide the `# ` title.
+  const body = raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw;
+  for (const line of body.split(/\r?\n/)) {
+    if (!sawContent && line.trim() !== "") {
+      sawContent = true;
+      title = line.match(/^#\s+(.+?)\s*$/)?.[1];
+    }
+    // Count content links by their `](url)` signature. Drop image embeds first —
+    // `![alt](url)` carries the same signature but isn't a content link — and
+    // allow an optional CommonMark title, `](url "title")`.
+    const noImages = line.replace(/!\[[^\]]*\]\([^)]*\)/g, "");
+    links += (noImages.match(/\]\([^\s)]+[^)]*\)/g) ?? []).length;
+  }
+  return { title, links };
 }
 
 // Parse each HTML Resource at most once, shared across every Check that reads it.
@@ -278,12 +315,13 @@ export class HttpResourceProvider implements ResourceProvider {
       resource = { kind: "llmsTxt", url: llmsUrl, ok: false, value: null, error: f.error, fetchedAt };
     } else {
       const present = f.status === 200 && f.raw.trim().length > 0 && !isHtmlBody(f.raw);
+      const parsed = present ? parseLlms(f.raw) : { links: 0 };
       resource = {
         kind: "llmsTxt",
         url: llmsUrl,
         ok: true,
         status: f.status,
-        value: { status: f.status, present, bytes: f.raw.length },
+        value: { status: f.status, present, ...parsed },
         fetchedAt,
       };
     }

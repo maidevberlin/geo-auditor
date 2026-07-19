@@ -3,6 +3,29 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0]
+
+**`discovery.llms-txt` now audits the file, not just its presence.** Previously any
+`200` at `/llms.txt` passed — including a "coming soon" stub that maps nothing. The
+check now reads the [llms.txt](https://llmstxt.org/) and judges whether it does its
+job, weighting each defect by how much it hurts:
+
+- **Absent** → info (unchanged; the convention is emerging, so not having one is fine).
+- **Published but lists no links** — it maps no content → warning.
+- **Published, has links, but no `# ` title on the first line** (e.g. an underlined
+  "setext" heading) → info; the file works but is poorly named for a machine.
+- **Otherwise** → info pass, e.g. `llms.txt found: "Acme Docs" — 42 links.`
+
+Nothing here is `critical`: llms.txt is optional, so a broken one can't cost more than
+not having one. Link detection counts the reliable `](url)` signature, so bracketed
+link text and inline links still count. The resource's low-value `bytes` field is
+replaced by the parsed `{title, links}` — a dependency-free line scan (`parseLlms`).
+We audit *quality*, which is deliberately stricter than "valid Markdown", so we don't
+pull in a Markdown parser.
+
+Note: present-but-inadequate files now fail where they passed, so `SCORING_VERSION`
+bumps to `0.3.0` — scores compare within a scoring version, not across this bump.
+
 ## [0.2.1]
 
 A pre-release code review of 0.2.0 found several bugs. Rather than patch each, this
