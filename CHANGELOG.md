@@ -3,6 +3,37 @@
 All notable changes to this project are documented here. This project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.0]
+
+**New: a zero-install CLI.** `geo-auditor` now ships a `bin`, so anyone can audit a
+page without cloning or building:
+
+```bash
+npx geo-auditor https://example.com          # report to the terminal
+npx geo-auditor https://example.com --min 90 # exit 1 below 90 — a CI gate
+npx geo-auditor --html page.html --url https://acme.com/
+curl -s https://acme.com | npx geo-auditor - --url https://acme.com/
+npx geo-auditor https://example.com --json   # raw JSON Result
+```
+
+The CLI is a thin adapter — it parses argv and serializes the same versioned
+`Result` the library returns, adding no scoring logic of its own. Colors auto-disable
+on non-TTY pipes and under `NO_COLOR`.
+
+**BREAKING — the two entry points were renamed for a cleaner surface.** The live-URL
+audit is now the primary `audit`, and the offline HTML-only audit is `auditHtml`:
+
+- `auditUrl(url)` → **`audit(url)`** — fetch and audit a live page plus its
+  robots.txt / sitemap.xml / llms.txt / headers.
+- `audit(html, { url })` → **`auditHtml(html, { url })`** — audit a raw HTML string
+  with no network (CI-friendly).
+
+The exported options interface `AuditUrlOptions` is likewise renamed to `AuditOptions`;
+`AuditHtmlOptions` is unchanged. Behaviour, checks and scoring are identical — this is
+a pure rename, so `SCORING_VERSION` is unchanged and Results remain comparable across
+0.3.x ↔ 0.4.0. Migrate by swapping the names: the old `audit(html, …)` becomes
+`auditHtml(html, …)`, and calls that fetched a URL move from `auditUrl` to `audit`.
+
 ## [0.3.0]
 
 **`discovery.llms-txt` now audits the file, not just its presence.** Previously any

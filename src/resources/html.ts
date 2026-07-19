@@ -4,7 +4,7 @@ import type { ResourceProvider } from "./provider";
 
 /**
  * Supplies a caller-provided HTML string as the `html` Resource, with no network
- * access. Powers HTML mode (`audit(html)`): checks that need only the page's HTML
+ * access. Powers HTML mode (`auditHtml(html)`): checks that need only the page's HTML
  * run against it; any other Resource kind is reported absent, so network-only
  * checks are skipped rather than failed. `url` sets the page's identity (used by
  * canonical / clean-URL / HTTPS checks) — pass the real page URL for best results.

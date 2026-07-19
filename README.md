@@ -4,6 +4,36 @@
 [![CI](https://github.com/maidevberlin/geo-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/maidevberlin/geo-auditor/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/npm/l/geo-auditor.svg)](./LICENSE)
 
+### Does AI actually understand your website? Find out in one line:
+
+```bash
+npx geo-auditor https://your-site.com
+```
+
+No install, no signup, no API key. You get a 0–100 AI-readiness score and a
+ranked list of what to fix — in seconds.
+
+```
+  https://your-site.com
+  72/100  ██████████████░░░░░░  AI-readiness
+
+    0  ░░░░░░░░░░░░  Freshness & trust
+   36  ████░░░░░░░░  Structured data
+   91  ███████████░  Metadata & identity
+  100  ████████████  Crawler access
+
+  3 to fix · 14 passing
+
+  warning schema.json-ld
+    No JSON-LD structured data found.
+    → Add JSON-LD structured data so AI can parse your entities.
+  info freshness.dates
+    No published or updated date found.
+    → Expose a published/updated date.
+```
+
+---
+
 **Deterministic GEO / AI-readiness auditing for web pages.**
 
 Answer engines like ChatGPT, Claude, and Perplexity can only cite what they can
@@ -12,6 +42,8 @@ signals they depend on — crawler access, server-rendered content, structured
 data, metadata, discovery files, and freshness — and returns **findings with
 explicit fixes**, not a vague grade.
 
+- ⚡ **Zero-install** — `npx geo-auditor <url>` runs the full audit remotely; no
+  clone, no build. Or add it to CI as a score gate.
 - 🔁 **Deterministic & versioned** — same input, same score. Every check is a
   transparent rule, stamped with an engine + scoring version so results compare
   like-for-like over time.
@@ -22,6 +54,26 @@ explicit fixes**, not a vague grade.
 - 📦 **Tiny & typed** — first-class TypeScript types, two small dependencies, runs
   on Node 18+ (and Bun, Deno).
 
+## Use it from the terminal
+
+```bash
+npx geo-auditor https://example.com            # audit a live URL
+npx geo-auditor https://example.com --min 90   # exit non-zero below 90 (CI gate)
+npx geo-auditor --html dist/index.html --url https://acme.com/
+curl -s https://acme.com | npx geo-auditor - --url https://acme.com/
+npx geo-auditor https://example.com --json     # raw JSON Result for piping
+```
+
+| Flag | Meaning |
+|---|---|
+| `--html <file>` | Audit a local HTML file, no network |
+| `-` | Audit HTML piped on stdin, no network |
+| `--url <url>` | Page identity for `--html`/stdin (canonical & HTTPS checks) |
+| `--min <0–100>` | Exit `1` if the overall score is below this — a CI gate |
+| `--json` | Print the raw JSON `Result` instead of the report |
+
+## Use it as a library
+
 ```bash
 npm install geo-auditor
 ```
@@ -31,9 +83,9 @@ npm install geo-auditor
 ### Audit a live URL
 
 ```ts
-import { auditUrl } from "geo-auditor";
+import { audit } from "geo-auditor";
 
-const report = await auditUrl("https://example.com");
+const report = await audit("https://example.com");
 
 console.log(report.score.overall); // 0–100
 for (const f of report.findings.filter((f) => !f.passed)) {
@@ -45,10 +97,10 @@ for (const f of report.findings.filter((f) => !f.passed)) {
 ### Audit raw HTML (offline / CI)
 
 ```ts
-import { audit } from "geo-auditor";
+import { auditHtml } from "geo-auditor";
 
 const html = await renderMyPage();
-const report = await audit(html, { url: "https://example.com/blog/post" });
+const report = await auditHtml(html, { url: "https://example.com/blog/post" });
 
 // Fail your build if AI-readiness regresses:
 if (report.score.overall < 90) {
@@ -58,7 +110,7 @@ if (report.score.overall < 90) {
 
 > HTML mode runs only the checks derivable from the HTML itself. Network-only
 > signals (robots.txt, sitemap.xml, llms.txt, response headers) are **skipped** —
-> use `auditUrl` to cover those. Pass `{ url }` so canonical / clean-URL / HTTPS
+> use `audit` to cover those. Pass `{ url }` so canonical / clean-URL / HTTPS
 > checks know the page's real identity.
 
 ## What it checks
@@ -100,7 +152,7 @@ interface Result {
 
 ## Compose your own pipeline
 
-The high-level `audit` / `auditUrl` are built on exported primitives — bring your
+The high-level `audit` / `auditHtml` are built on exported primitives — bring your
 own checks or resource provider:
 
 ```ts

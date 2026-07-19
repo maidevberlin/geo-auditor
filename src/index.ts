@@ -2,9 +2,9 @@
  * geo-auditor — deterministic GEO / AI-readiness auditing for web pages.
  *
  * Two entry points:
- *   - `auditUrl(url)`  — fetches the page + robots.txt + sitemap.xml + llms.txt
+ *   - `audit(url)`      — fetches the page + robots.txt + sitemap.xml + llms.txt
  *                        and runs every check.
- *   - `audit(html)`    — runs only the checks derivable from the HTML itself
+ *   - `auditHtml(html)` — runs only the checks derivable from the HTML itself
  *                        (no network) — ideal for CI and unit tests.
  *
  * Both return the same structured, versioned `Result` (score + findings + fixes).
@@ -25,7 +25,7 @@ function fullRegistry(): CheckRegistry {
   return sharedRegistry;
 }
 
-export interface AuditUrlOptions {
+export interface AuditOptions {
   /** Override the set of checks to run. Defaults to all shipped checks. */
   readonly registry?: CheckRegistry;
 }
@@ -34,7 +34,7 @@ export interface AuditUrlOptions {
  * Audit a live URL. Fetches the page (following redirects) plus the origin's
  * robots.txt, sitemap.xml and llms.txt, then runs every check.
  */
-export async function auditUrl(url: string, options: AuditUrlOptions = {}): Promise<Result> {
+export async function audit(url: string, options: AuditOptions = {}): Promise<Result> {
   return scanTarget(
     { url },
     { provider: new HttpResourceProvider(), registry: options.registry ?? fullRegistry() },
@@ -51,9 +51,9 @@ export interface AuditHtmlOptions {
 /**
  * Audit a raw HTML string with no network access. Runs only the checks that need
  * nothing beyond the HTML; network-dependent signals (robots.txt, sitemap.xml,
- * llms.txt, response headers) are skipped — use {@link auditUrl} to cover those.
+ * llms.txt, response headers) are skipped — use {@link audit} to cover those.
  */
-export async function audit(html: string, options: AuditHtmlOptions = {}): Promise<Result> {
+export async function auditHtml(html: string, options: AuditHtmlOptions = {}): Promise<Result> {
   const base = options.registry ?? fullRegistry();
   const htmlOnly = base.all().filter((c) => c.requires.every((kind) => kind === "html"));
   const registry = new CheckRegistry().registerAll(htmlOnly);

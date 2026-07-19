@@ -8,8 +8,11 @@ Deterministic GEO / AI-readiness auditor, published on npm as **`geo-auditor`**
 (unscoped). Scores a web page for how well AI crawlers can access, ingest and
 understand it, and returns findings with concrete `what / why / how` fixes.
 
-Public API: `audit(html, { url })` (offline, HTML-only) and `auditUrl(url)`
-(fetches robots.txt / sitemap.xml / llms.txt / headers).
+Public API: `audit(url)` (fetches robots.txt / sitemap.xml / llms.txt / headers)
+and `auditHtml(html, { url })` (offline, HTML-only). Also ships a `bin`
+(`npx geo-auditor <url>`) — a thin adapter in `src/cli.ts` that serializes the
+same `Result`; it holds no scoring logic (see the "adapters only serialize" note
+in `src/types.ts`).
 
 ## Commands
 
