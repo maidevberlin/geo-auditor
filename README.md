@@ -1,6 +1,6 @@
 # geo-auditor
 
-[![npm version](https://img.shields.io/npm/v/geo-auditor.svg)](https://www.npmjs.com/package/geo-auditor)
+[![npm version](https://badgen.net/npm/v/geo-auditor)](https://www.npmjs.com/package/geo-auditor)
 [![CI](https://github.com/maidevberlin/geo-auditor/actions/workflows/ci.yml/badge.svg)](https://github.com/maidevberlin/geo-auditor/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/npm/l/geo-auditor.svg)](./LICENSE)
 
