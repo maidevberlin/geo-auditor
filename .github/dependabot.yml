@@ -1,0 +1,21 @@
+version: 2
+
+updates:
+  # Package dependencies (package.json + bun.lock). Bun manifests use the npm
+  # ecosystem. Minor/patch bumps are grouped into one PR to cut noise; major
+  # bumps come as individual PRs so breaking changes get reviewed on their own.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Keep the GitHub Actions in ci.yml / release.yml current (checkout, setup-node,
+  # setup-bun) — so the Node-deprecation churn we just did by hand happens as PRs.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

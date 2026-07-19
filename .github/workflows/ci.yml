@@ -15,3 +15,7 @@ jobs:
       - run: bun run typecheck
       - run: bun run test
       - run: bun run build
+      # Supply-chain gate: fail only on high/critical advisories. Lower-severity
+      # findings (e.g. dev-only build-tool issues) still print but don't break CI;
+      # Dependabot opens PRs to clear them over time.
+      - run: bun audit --audit-level=high
