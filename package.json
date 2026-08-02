@@ -62,7 +62,7 @@
     "url": "https://github.com/maidevberlin/geo-auditor/issues"
   },
   "dependencies": {
-    "node-html-parser": "^6.1.13",
+    "node-html-parser": "^9.0.1",
     "robots-parser": "^3.0.1"
   },
   "devDependencies": {
